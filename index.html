@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" data-language="en">
 
@@ -11,10 +10,10 @@
 
     <title>PrepareKora Studio</title>
 
-    <!-- Assamese font: place uploaded font at this path -->
+    <!-- Assamese font -->
     <link
         rel="preload"
-        href="assets/fonts/Jyotirupa.ttf"
+        href="fonts/Jyotirupa.ttf"
         as="font"
         type="font/ttf"
         crossorigin
@@ -24,8 +23,8 @@
 
     <!-- Load application modules in dependency order -->
     <script src="data.js" defer></script>
-    <script src="template.js" defer></script>
     <script src="storage.js" defer></script>
+    <script src="template.js" defer></script>
     <script src="customize.js" defer></script>
     <script src="export.js" defer></script>
     <script src="script.js" defer></script>
@@ -284,6 +283,7 @@
                         <button type="button"
                                 class="primary-button"
                                 id="exportPDF"
+                                data-export-pdf="true"
                                 data-i18n="common.export">
                             Export PDF
                         </button>
@@ -503,6 +503,7 @@ Answer: B
                         <button type="button"
                                 class="primary-button"
                                 id="processBulkQuestions"
+                                data-import-questions="true"
                                 data-i18n="content.process">
                             Process Questions
                         </button>
@@ -745,7 +746,9 @@ Answer: B
 
                     <div class="preview-workspace">
 
-                        <div id="previewCanvas" class="preview-canvas">
+                        <div id="previewCanvas"
+                             class="preview-canvas"
+                             data-live-preview="true">
                         </div>
 
                     </div>
@@ -762,6 +765,7 @@ Answer: B
                         <button type="button"
                                 class="primary-button"
                                 id="downloadPDF"
+                                data-export-pdf="true"
                                 data-i18n="preview.download">
                             Export A4 PDF
                         </button>
