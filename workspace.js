@@ -404,16 +404,6 @@
             });
         }
 
-        const process = getElement("processBulkQuestions");
-
-        if (process) {
-            process.addEventListener("click", function () {
-                if (getApp()?.importBulkQuestions?.()) {
-                    refreshDashboard();
-                }
-            });
-        }
-
         window.addEventListener("pk:project-saved", refreshDashboard);
         window.addEventListener("pk:studio-updated", refreshDashboard);
     }
