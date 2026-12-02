@@ -1,102 +1,995 @@
-<!doctype html>
-<html lang="en">
+
+<!DOCTYPE html>
+<html lang="en" data-language="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Private bilingual question-to-image workspace">
-  <title>PrepareKora Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Assamese:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-  <script src="preimg.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="PrepareKora MCQ Question Paper Generator">
+
+    <title>PrepareKora Studio</title>
+
+    <!-- Assamese font: place uploaded font at this path -->
+    <link
+        rel="preload"
+        href="assets/fonts/Jyotirupa.ttf"
+        as="font"
+        type="font/ttf"
+        crossorigin
+    >
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Load application modules in dependency order -->
+    <script src="data.js" defer></script>
+    <script src="template.js" defer></script>
+    <script src="storage.js" defer></script>
+    <script src="customize.js" defer></script>
+    <script src="export.js" defer></script>
+    <script src="script.js" defer></script>
 </head>
+
 <body>
-  <main class="login-screen" id="loginView">
-    <section class="login-card reveal-once">
-      <a class="brand" href="#" aria-label="PrepareKora Studio">
-        <span class="brand-mark">P</span><span>preparekora<span class="brand-light"> studio</span></span>
-      </a>
-      <p class="eyebrow">PRIVATE CONTENT WORKSPACE</p>
-      <h1>Sign in to your studio</h1>
-      <p class="muted intro-copy">Create bilingual question images using your saved subjects and topics.</p>
-      <form id="loginForm" class="form-stack">
-        <label class="field"><span>Email address</span><input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com"></label>
-        <label class="field"><span>Password</span><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter password"></label>
-        <button class="button button-dark button-full" id="loginButton" type="submit">Sign in</button>
-      </form>
-      <p class="feedback" id="loginFeedback" role="status" aria-live="polite">Administrator access only.</p>
+
+    <!-- =================================
+         PASSWORD GATE
+    ================================== -->
+
+    <section class="gate-screen" id="gateScreen">
+
+        <div class="gate-container">
+
+            <div class="gate-brand">
+                <strong>preparekora</strong><span>.in</span>
+                <small>STUDIO</small>
+            </div>
+
+            <div class="gate-content">
+
+                <div class="gate-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="4" y="10" width="16" height="11" rx="2"
+                              stroke="currentColor" stroke-width="1.7"/>
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3"
+                              stroke="currentColor" stroke-width="1.7"
+                              stroke-linecap="round"/>
+                        <circle cx="12" cy="15" r="1.3"
+                                fill="currentColor"/>
+                    </svg>
+                </div>
+
+                <h1 data-i18n="gate.title">Workspace Access</h1>
+
+                <p data-i18n="gate.description">
+                    Enter your password to access PrepareKora Studio.
+                </p>
+
+                <form id="loginForm">
+
+                    <label for="accessPassword"
+                           data-i18n="gate.passwordLabel">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="accessPassword"
+                        name="password"
+                        placeholder="Enter your password"
+                        data-i18n-placeholder="gate.passwordPlaceholder"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button type="submit"
+                            id="loginButton"
+                            class="primary-button full-width"
+                            data-i18n="gate.submit">
+                        Enter Workspace
+                    </button>
+
+                    <p id="loginMessage"
+                       class="form-message"
+                       role="status"
+                       aria-live="polite">
+                    </p>
+
+                </form>
+
+            </div>
+
+            <!-- TWO LANGUAGE MODES -->
+
+            <div class="gate-language">
+
+                <span data-i18n="common.language">Language Mode</span>
+
+                <div class="language-switch" role="group"
+                     aria-label="Language Mode">
+
+                    <button type="button"
+                            class="language-button is-active"
+                            data-set-language="en">
+                        English
+                    </button>
+
+                    <button type="button"
+                            class="language-button"
+                            data-set-language="as">
+                        অসমীয়া
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
     </section>
-  </main>
 
-  <div class="app-shell" id="appView" hidden>
-    <header class="topbar">
-      <a class="brand" href="#workspace"><span class="brand-mark">P</span><span>preparekora<span class="brand-light"> studio</span></span></a>
-      <div class="account-area"><span id="accountEmail" class="account-email"></span><button class="button button-light button-small" id="logoutButton" type="button">Sign out</button></div>
-    </header>
 
-    <main class="workspace" id="workspace">
-      <section class="page-intro reveal-once">
-        <div><p class="eyebrow">QUESTION TO IMAGE</p><h1>Image workspace</h1><p class="muted">Paste your bilingual questions. The preview updates automatically; then download pages individually or together.</p></div>
-        <span class="private-label"><span></span> Private workspace</span>
-      </section>
+    <!-- =================================
+         MAIN WORKSPACE
+    ================================== -->
 
-      <section class="panel reveal-once" id="contentSetup">
-        <div class="panel-heading"><div><p class="eyebrow">01 · CONTENT</p><h2>Choose subject and topic</h2></div><div class="catalog-actions"><button class="button button-light button-small" id="addSubjectButton" type="button">+ Add subject</button><button class="button button-light button-small" id="addTopicButton" type="button" disabled>+ Add topic</button></div></div>
-        <div class="form-grid three-col">
-          <label class="field"><span>Subject</span><select id="subjectSelect" required><option value="">Loading subjects...</option></select></label>
-          <label class="field"><span>Topic</span><select id="topicSelect" required disabled><option value="">Select topic</option></select></label>
-          <label class="field"><span>Question format</span><select id="inputMode"><option value="AUTO">Auto detect</option><option value="MCQ">MCQ</option><option value="QA">Question &amp; Answer</option></select></label>
+    <main id="workspace" class="workspace" hidden>
+
+        <!-- HEADER -->
+
+        <header class="workspace-header">
+
+            <div class="header-brand">
+
+                <a href="./" class="brand-link">
+                    <strong>preparekora</strong><span>.in</span>
+                </a>
+
+                <span class="studio-label">STUDIO</span>
+
+            </div>
+
+            <div class="header-actions">
+
+                <div class="language-switch"
+                     role="group"
+                     aria-label="Language Mode">
+
+                    <button type="button"
+                            class="language-button is-active"
+                            data-set-language="en">
+                        English
+                    </button>
+
+                    <button type="button"
+                            class="language-button"
+                            data-set-language="as">
+                        অসমীয়া
+                    </button>
+
+                </div>
+
+                <button type="button"
+                        class="secondary-button"
+                        id="lockWorkspace"
+                        data-i18n="header.lock">
+                    Lock
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- APPLICATION LAYOUT -->
+
+        <div class="workspace-layout">
+
+            <!-- SIDEBAR -->
+
+            <aside class="sidebar">
+
+                <div class="sidebar-heading"
+                     data-i18n="nav.workspace">
+                    WORKSPACE
+                </div>
+
+                <nav class="sidebar-navigation"
+                     id="mainNavigation">
+
+                    <button type="button"
+                            class="nav-item is-active"
+                            data-view="dashboard">
+                        <span data-i18n="nav.dashboard">Dashboard</span>
+                    </button>
+
+                    <button type="button"
+                            class="nav-item"
+                            data-view="content">
+                        <span data-i18n="nav.content">Question Input</span>
+                    </button>
+
+                    <button type="button"
+                            class="nav-item"
+                            data-view="pages">
+                        <span data-i18n="nav.pages">Page Manager</span>
+                    </button>
+
+                    <button type="button"
+                            class="nav-item"
+                            data-view="design">
+                        <span data-i18n="nav.design">Design Settings</span>
+                    </button>
+
+                    <button type="button"
+                            class="nav-item"
+                            data-view="templates">
+                        <span data-i18n="nav.templates">Templates</span>
+                    </button>
+
+                    <button type="button"
+                            class="nav-item"
+                            data-view="preview">
+                        <span data-i18n="nav.preview">Live Preview</span>
+                    </button>
+
+                </nav>
+
+                <div class="sidebar-divider"></div>
+
+                <button type="button"
+                        class="nav-item"
+                        data-view="settings">
+                    <span data-i18n="nav.settings">Settings</span>
+                </button>
+
+                <div class="sidebar-bottom">
+                    <span>PrepareKora Studio</span>
+                    <small data-i18n="nav.subtitle">
+                        MCQ Paper Generator
+                    </small>
+                </div>
+
+            </aside>
+
+
+            <!-- MAIN CONTENT -->
+
+            <section class="workspace-main">
+
+                <div class="content-header">
+
+                    <div>
+                        <div class="breadcrumb"
+                             data-i18n="common.breadcrumb">
+                            PREPAREKORA / STUDIO
+                        </div>
+
+                        <h1 id="currentViewTitle"
+                            data-i18n="nav.dashboard">
+                            Dashboard
+                        </h1>
+                    </div>
+
+                    <div class="header-document-actions">
+
+                        <button type="button"
+                                class="secondary-button"
+                                id="saveProject"
+                                data-i18n="common.save">
+                            Save
+                        </button>
+
+                        <button type="button"
+                                class="primary-button"
+                                id="exportPDF"
+                                data-i18n="common.export">
+                            Export PDF
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================
+                     DASHBOARD
+                ================================== -->
+
+                <section class="view-panel is-active"
+                         id="view-dashboard"
+                         data-page-view="dashboard">
+
+                    <div class="section-introduction">
+
+                        <h2 data-i18n="dashboard.heading">
+                            Document Overview
+                        </h2>
+
+                        <p data-i18n="dashboard.description">
+                            Manage your question paper, pages and design
+                            from one workspace.
+                        </p>
+
+                    </div>
+
+                    <div class="dashboard-stats">
+
+                        <div class="stat-item">
+                            <span data-i18n="dashboard.questions">
+                                Total Questions
+                            </span>
+                            <strong id="totalQuestions">0</strong>
+                        </div>
+
+                        <div class="stat-item">
+                            <span data-i18n="dashboard.subjects">
+                                Subjects
+                            </span>
+                            <strong id="totalSubjects">0</strong>
+                        </div>
+
+                        <div class="stat-item">
+                            <span data-i18n="dashboard.pages">
+                                Generated Pages
+                            </span>
+                            <strong id="totalPages">0</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="dashboard-section">
+
+                        <h3 data-i18n="dashboard.quickActions">
+                            Quick Actions
+                        </h3>
+
+                        <div class="quick-actions">
+
+                            <button type="button"
+                                    class="action-item"
+                                    data-view="content">
+
+                                <strong data-i18n="dashboard.addQuestions">
+                                    Add Questions
+                                </strong>
+
+                                <span data-i18n="dashboard.addQuestionsDesc">
+                                    Paste a complete MCQ set in bulk.
+                                </span>
+
+                            </button>
+
+                            <button type="button"
+                                    class="action-item"
+                                    data-view="pages">
+
+                                <strong data-i18n="dashboard.managePages">
+                                    Manage Pages
+                                </strong>
+
+                                <span data-i18n="dashboard.managePagesDesc">
+                                    Configure page visibility and content.
+                                </span>
+
+                            </button>
+
+                            <button type="button"
+                                    class="action-item"
+                                    data-view="design">
+
+                                <strong data-i18n="dashboard.customize">
+                                    Customize Design
+                                </strong>
+
+                                <span data-i18n="dashboard.customizeDesc">
+                                    Change colors, fonts and spacing.
+                                </span>
+
+                            </button>
+
+                            <button type="button"
+                                    class="action-item"
+                                    data-view="preview">
+
+                                <strong data-i18n="dashboard.openPreview">
+                                    Open Preview
+                                </strong>
+
+                                <span data-i18n="dashboard.openPreviewDesc">
+                                    Check your generated A4 document.
+                                </span>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="dashboard-section">
+
+                        <h3 data-i18n="dashboard.documentStatus">
+                            Document Status
+                        </h3>
+
+                        <div id="dashboardStatus"
+                             class="status-panel"
+                             role="status"
+                             data-i18n="dashboard.emptyStatus">
+                            Document not yet generated.
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                     BULK QUESTION INPUT
+                ================================== -->
+
+                <section class="view-panel"
+                         id="view-content"
+                         data-page-view="content">
+
+                    <div class="section-introduction">
+
+                        <h2 data-i18n="content.heading">
+                            Bulk Question Input
+                        </h2>
+
+                        <p data-i18n="content.description">
+                            Paste hundreds of MCQs together. Questions
+                            will be detected and processed automatically.
+                        </p>
+
+                    </div>
+
+                    <div class="editor-section">
+
+                        <label for="bulkSubjectSelect"
+                               data-i18n="content.subject">
+                            Select Subject
+                        </label>
+
+                        <select id="bulkSubjectSelect"></select>
+
+                    </div>
+
+                    <div class="editor-section">
+
+                        <div class="field-heading">
+
+                            <label for="bulkQuestionsInput"
+                                   data-i18n="content.bulkLabel">
+                                Paste Your Complete Question Set
+                            </label>
+
+                            <span id="inputCharacterCount">
+                                0 characters
+                            </span>
+
+                        </div>
+
+                        <textarea
+                            id="bulkQuestionsInput"
+                            class="bulk-input"
+                            spellcheck="false"
+                            data-i18n-placeholder="content.bulkPlaceholder"
+                            placeholder="1: Write your question here
+
+A. First option
+B. Second option
+C. Third option
+D. Fourth option
+
+Answer: B
+
+2: Write the next question here"
+                        ></textarea>
+
+                        <p class="field-help"
+                           data-i18n="content.formatHelp">
+                            Use numbered questions, options A-D and
+                            Answer. The next numbered question starts
+                            a new MCQ. No separator required.
+                        </p>
+
+                    </div>
+
+                    <div class="bulk-actions">
+
+                        <button type="button"
+                                class="primary-button"
+                                id="processBulkQuestions"
+                                data-i18n="content.process">
+                            Process Questions
+                        </button>
+
+                        <button type="button"
+                                class="secondary-button"
+                                id="clearBulkQuestions"
+                                data-i18n="content.clear">
+                            Clear Input
+                        </button>
+
+                    </div>
+
+                    <div id="bulkStatus"
+                         class="status-panel"
+                         role="status"
+                         aria-live="polite"></div>
+
+                    <div class="parsed-results">
+
+                        <div class="field-heading">
+
+                            <h3 data-i18n="content.parsedHeading">
+                                Processed Questions
+                            </h3>
+
+                            <span id="parsedQuestionCount">
+                                0 questions
+                            </span>
+
+                        </div>
+
+                        <div id="parsedQuestions"></div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                     PAGE MANAGER
+                ================================== -->
+
+                <section class="view-panel"
+                         id="view-pages"
+                         data-page-view="pages">
+
+                    <div class="section-introduction">
+
+                        <h2 data-i18n="pages.heading">
+                            Page Manager
+                        </h2>
+
+                        <p data-i18n="pages.description">
+                            Manage page order, content and visibility.
+                        </p>
+
+                    </div>
+
+                    <div class="editor-section">
+
+                        <div class="field-heading">
+                            <h3 data-i18n="pages.sequence">
+                                Document Sequence
+                            </h3>
+
+                            <span data-i18n="pages.dragHint">
+                                Configure page order
+                            </span>
+                        </div>
+
+                        <div id="pageManagerList"></div>
+
+                    </div>
+
+                    <div class="editor-section">
+
+                        <h3 data-i18n="pages.fieldSettings">
+                            Page Field Settings
+                        </h3>
+
+                        <label for="pageEditorSelect"
+                               data-i18n="pages.choosePage">
+                            Select Page
+                        </label>
+
+                        <select id="pageEditorSelect"></select>
+
+                        <div id="fieldVisibilityList"></div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                     DESIGN SETTINGS
+                ================================== -->
+
+                <section class="view-panel"
+                         id="view-design"
+                         data-page-view="design">
+
+                    <div class="section-introduction">
+
+                        <h2 data-i18n="design.heading">
+                            Design Settings
+                        </h2>
+
+                        <p data-i18n="design.description">
+                            Customize each page independently or
+                            apply global document styles.
+                        </p>
+
+                    </div>
+
+                    <div class="editor-section">
+
+                        <label for="stylePageSelect"
+                               data-i18n="design.selectPage">
+                            Select Page to Customize
+                        </label>
+
+                        <select id="stylePageSelect"></select>
+
+                    </div>
+
+                    <div class="editor-section">
+                        <h3 data-i18n="design.colors">Page Colors</h3>
+                        <div id="pageColorSettings"></div>
+                    </div>
+
+                    <div class="editor-section">
+                        <h3 data-i18n="design.typography">Typography</h3>
+                        <div id="fontSettings"></div>
+                    </div>
+
+                    <div class="editor-section">
+                        <h3 data-i18n="design.spacing">Margins and Spacing</h3>
+                        <div id="spacingSettings"></div>
+                    </div>
+
+                    <div class="editor-section">
+                        <h3 data-i18n="design.background">Background Settings</h3>
+                        <div id="backgroundSettings"></div>
+                    </div>
+
+                    <div class="editor-section">
+                        <h3 data-i18n="design.visibility">Field Visibility</h3>
+                        <div id="designVisibilitySettings"></div>
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                     TEMPLATES
+                ================================== -->
+
+                <section class="view-panel"
+                         id="view-templates"
+                         data-page-view="templates">
+
+                    <div class="section-introduction">
+
+                        <h2 data-i18n="templates.heading">
+                            Color Templates
+                        </h2>
+
+                        <p data-i18n="templates.description">
+                            Choose a built-in theme or create your own.
+                        </p>
+
+                    </div>
+
+                    <div id="templateList" class="template-list"></div>
+
+                    <div class="editor-section">
+
+                        <h3 data-i18n="templates.customHeading">
+                            Create Custom Template
+                        </h3>
+
+                        <label for="customTemplateName"
+                               data-i18n="templates.name">
+                            Template Name
+                        </label>
+
+                        <input type="text"
+                               id="customTemplateName"
+                               placeholder="My custom template"
+                               data-i18n-placeholder="templates.placeholder">
+
+                        <div id="customTemplateColors"></div>
+
+                        <button type="button"
+                                class="primary-button"
+                                id="saveCustomTemplate"
+                                data-i18n="templates.save">
+                            Save Custom Template
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                     LIVE PREVIEW
+                ================================== -->
+
+                <section class="view-panel"
+                         id="view-preview"
+                         data-page-view="preview">
+
+                    <div class="section-introduction">
+
+                        <h2 data-i18n="preview.heading">
+                            Live A4 Preview
+                        </h2>
+
+                        <p data-i18n="preview.description">
+                            Review your generated document before export.
+                        </p>
+
+                    </div>
+
+                    <div class="preview-toolbar">
+
+                        <label for="previewPageSelect"
+                               data-i18n="preview.choosePage">
+                            Page
+                        </label>
+
+                        <select id="previewPageSelect"></select>
+
+                        <span id="previewPageCount">0 pages</span>
+
+                    </div>
+
+                    <div class="preview-workspace">
+
+                        <div id="previewCanvas" class="preview-canvas">
+                        </div>
+
+                    </div>
+
+                    <div class="preview-actions">
+
+                        <button type="button"
+                                class="secondary-button"
+                                id="refreshPreview"
+                                data-i18n="preview.refresh">
+                            Refresh Preview
+                        </button>
+
+                        <button type="button"
+                                class="primary-button"
+                                id="downloadPDF"
+                                data-i18n="preview.download">
+                            Export A4 PDF
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                     SETTINGS
+                ================================== -->
+
+                <section class="view-panel"
+                         id="view-settings"
+                         data-page-view="settings">
+
+                    <div class="section-introduction">
+
+                        <h2 data-i18n="settings.heading">
+                            Workspace Settings
+                        </h2>
+
+                        <p data-i18n="settings.description">
+                            Manage language, access and document preferences.
+                        </p>
+
+                    </div>
+
+
+                    <!-- PASSWORD SETTINGS -->
+
+                    <div class="settings-section">
+
+                        <h3 data-i18n="settings.security">
+                            Workspace Password
+                        </h3>
+
+                        <form id="passwordSettingsForm">
+
+                            <label for="newAccessPassword"
+                                   data-i18n="settings.newPassword">
+                                New Password
+                            </label>
+
+                            <input type="password"
+                                   id="newAccessPassword"
+                                   autocomplete="new-password"
+                                   required>
+
+                            <label for="confirmAccessPassword"
+                                   data-i18n="settings.confirmPassword">
+                                Confirm New Password
+                            </label>
+
+                            <input type="password"
+                                   id="confirmAccessPassword"
+                                   autocomplete="new-password"
+                                   required>
+
+                            <button type="submit"
+                                    class="primary-button"
+                                    data-i18n="settings.updatePassword">
+                                Update Password
+                            </button>
+
+                            <p id="passwordSettingsMessage"
+                               class="form-message"
+                               role="status"
+                               aria-live="polite"></p>
+
+                        </form>
+
+                        <p class="field-help"
+                           data-i18n="settings.passwordWarning">
+                            Browser-based password settings are not
+                            server-secured.
+                        </p>
+
+                    </div>
+
+
+                    <!-- LANGUAGE SETTINGS -->
+
+                    <div class="settings-section">
+
+                        <h3 data-i18n="settings.language">
+                            Language Settings
+                        </h3>
+
+                        <label for="defaultLanguage"
+                               data-i18n="settings.defaultLanguage">
+                            Default Application Language
+                        </label>
+
+                        <select id="defaultLanguage">
+
+                            <option value="en">English</option>
+                            <option value="as">অসমীয়া</option>
+
+                        </select>
+
+                        <p id="languageUrlDisplay" class="field-help"></p>
+
+                    </div>
+
+
+                    <!-- ANSWER KEY -->
+
+                    <div class="settings-section">
+
+                        <h3 data-i18n="settings.answerKey">
+                            Answer Key Settings
+                        </h3>
+
+                        <label for="answerKeyMode"
+                               data-i18n="settings.answerMode">
+                            Answer Display Mode
+                        </label>
+
+                        <select id="answerKeyMode">
+
+                            <option value="separate"
+                                    data-i18n="settings.separate">
+                                Separate Answer Key
+                            </option>
+
+                            <option value="inline"
+                                    data-i18n="settings.inline">
+                                Answers Below Questions
+                            </option>
+
+                            <option value="both"
+                                    data-i18n="settings.both">
+                                Both
+                            </option>
+
+                            <option value="hidden"
+                                    data-i18n="settings.hidden">
+                                Do Not Print Answers
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- TOC SETTINGS -->
+
+                    <div class="settings-section">
+
+                        <h3 data-i18n="settings.toc">
+                            Table of Contents
+                        </h3>
+
+                        <label for="tocMode"
+                               data-i18n="settings.tocMode">
+                            Page Number Calculation
+                        </label>
+
+                        <select id="tocMode">
+
+                            <option value="automatic"
+                                    data-i18n="settings.automatic">
+                                Automatic
+                            </option>
+
+                            <option value="manual"
+                                    data-i18n="settings.manual">
+                                Manual
+                            </option>
+
+                            <option value="override"
+                                    data-i18n="settings.override">
+                                Automatic with Manual Override
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- PROJECT DATA -->
+
+                    <div class="settings-section">
+
+                        <h3 data-i18n="settings.projectData">
+                            Project Data
+                        </h3>
+
+                        <p class="field-help"
+                           data-i18n="settings.projectDataDescription">
+                            Export your project for backup or import
+                            a previously saved project.
+                        </p>
+
+                        <div class="settings-actions">
+
+                            <button type="button"
+                                    id="exportProject"
+                                    class="secondary-button"
+                                    data-i18n="settings.exportProject">
+                                Export Project
+                            </button>
+
+                            <button type="button"
+                                    id="importProjectButton"
+                                    class="secondary-button"
+                                    data-i18n="settings.importProject">
+                                Import Project
+                            </button>
+
+                            <input type="file"
+                                   id="importProjectFile"
+                                   accept=".json,application/json"
+                                   hidden>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
         </div>
-        <div class="draft-heading"><div><h2>Paste question drafts</h2><p class="muted">English and Assamese must stay together as <code>English text (অসমীয়া অনুবাদ)</code>.</p></div><button class="text-button" type="button" id="copyFormatButton">Copy input format</button></div>
-        <div class="format-tip"><strong>MCQ format</strong><code>Q: Question (প্ৰশ্ন)<br>A) Option A (বিকল্প)<br>B) Option B (বিকল্প)<br>C) Option C (বিকল্প)<br>D) Option D (বিকল্প)<br>Ans: C<br>Explanation: Optional explanation (ঐচ্ছিক ব্যাখ্যা)</code><span>For Q&amp;A, use <code>Q:</code> and <code>Ans:</code>. Separate questions with <code>---</code> or start the next block with another <code>Q:</code>.</span></div>
-        <label class="field"><span>Question input</span><textarea id="draftInput" rows="11" spellcheck="false" placeholder="Q: Which ministry lays and maintains the national highways of India? (ভাৰতৰ ৰাষ্ট্ৰীয় ঘাইপথ কোনটো মন্ত্ৰালয়ে নিৰ্মাণ আৰু ৰক্ষণাবেক্ষণ কৰে?)&#10;A) Ministry of Railways (ৰেল মন্ত্ৰালয়)&#10;B) Ministry of Home Affairs (গৃহ পৰিক্ৰমা মন্ত্ৰালয়)&#10;C) Ministry of Road Transport and Highways (সড়ক পৰিবহণ আৰু ঘাইপথ মন্ত্ৰালয়)&#10;D) Ministry of Rural Development (গ্ৰাম্য উন্নয়ন মন্ত্ৰালয়)&#10;Ans: C&#10;---"></textarea></label>
-        <div class="action-row"><button class="button button-light" id="clearButton" type="button">Clear input</button><span class="feedback" id="draftFeedback" role="status" aria-live="polite">Preview updates automatically as you type or paste.</span></div>
-        <div id="parsedArea" class="parsed-area" hidden><div class="parsed-top"><div><h3>Live question preview</h3><p class="muted" id="parsedSummary"></p></div></div><div id="parsedList" class="parsed-list"></div></div>
-      </section>
 
-      <section class="panel reveal-once" id="imageSettings">
-        <div class="panel-heading"><div><p class="eyebrow">02 · IMAGE CONTROLS</p><h2>Image settings</h2><p class="muted">One design system, adjusted to the selected canvas ratio.</p></div></div>
-        <div class="form-grid three-col">
-          <label class="field"><span>Aspect ratio</span><select id="ratioSelect"><option value="4:5">4:5 · 1080 × 1350</option><option value="1:1">1:1 · 1080 × 1080</option><option value="4:3">4:3 · 1440 × 1080</option><option value="9:16">9:16 · 1080 × 1920</option><option value="16:9">16:9 · 1920 × 1080</option></select></label>
-          <label class="field"><span>Image heading</span><input id="imageHeading" type="text" maxlength="100" placeholder="Defaults to selected topic"></label>
-          <label class="field"><span>Brand name</span><input id="brandName" type="text" maxlength="40" value="preparekora"></label>
-        </div>
-        <div class="settings-grid">
-          <div class="setting-block"><div class="setting-heading"><div><strong>Image background</strong><span>Choose one of 10 presets or a custom colour.</span></div><output id="backgroundValue">#FAFBFC</output></div><div class="swatches" id="backgroundSwatches" aria-label="Background colour presets"></div><label class="custom-colour"><span>Custom colour</span><input id="customBackground" type="color" value="#fafbfc"></label></div>
-          <div class="setting-block"><div class="setting-heading"><div><strong>Outer corner radius</strong><span>Controls the image's four outer corners.</span></div><output id="radiusValue">8 px</output></div><input id="radiusRange" class="range-control" type="range" min="0" max="32" step="1" value="8"></div>
-          <div class="setting-block"><div class="setting-heading"><div><strong>QR code URL</strong><span>A real scannable QR is generated when a valid URL is entered.</span></div></div><input id="qrUrl" class="text-control" type="url" placeholder="https://your-website.com"></div>
-        </div>
-        <div class="action-row generate-row"><button class="button button-dark button-large" id="generateButton" type="button" disabled>Generate images</button><span class="muted" id="generateHint">Paste valid bilingual questions and select a subject and topic first.</span></div>
-      </section>
-
-      <section class="panel reveal-once" id="previewSection">
-        <div class="panel-heading preview-panel-heading"><div><p class="eyebrow">03 · PREVIEW &amp; DOWNLOAD</p><h2>Generated pages</h2><p class="muted" id="generatedSummary">Your image previews will appear here.</p></div><div class="download-actions"><button class="button button-dark" id="downloadZipButton" type="button" disabled>Download all as ZIP</button></div></div>
-        <div id="generationFeedback" class="feedback" role="status" aria-live="polite"></div>
-        <div id="generatedPages" class="generated-grid"><div class="empty-preview"><strong>No images generated yet</strong><span>Your pages will appear here after generation.</span></div></div>
-      </section>
-
-      <section class="panel history-panel reveal-once" id="generationHistory">
-        <div class="panel-heading"><div><p class="eyebrow">SAVED IN FIREBASE</p><h2>Recent image IDs</h2><p class="muted">Subject-wise image generation records from Realtime Database.</p></div><button class="button button-light button-small" id="refreshHistoryButton" type="button">Refresh</button></div>
-        <div id="historyList" class="history-list"><span class="muted">Select a subject to view recent image IDs.</span></div>
-      </section>
-      <footer class="workspace-footer"><span>PREPAREKORA STUDIO</span><span>Private · Admin only</span></footer>
     </main>
-  </div>
 
-  <dialog class="catalog-dialog" id="catalogDialog">
-    <form id="catalogForm" method="dialog">
-      <div class="dialog-heading"><div><p class="eyebrow" id="catalogEyebrow">CATALOG MANAGEMENT</p><h2 id="catalogTitle">Add subject</h2></div><button class="icon-button" id="closeCatalogDialog" type="button" aria-label="Close">×</button></div>
-      <label class="field" id="catalogCodeGroup"><span>Subject code</span><input id="catalogCode" type="text" maxlength="12" placeholder="e.g. GK" autocomplete="off"></label>
-      <label class="field"><span id="catalogNameLabel">Subject name</span><input id="catalogName" type="text" maxlength="80" required placeholder="e.g. General Knowledge"></label>
-      <label class="field"><span>Description (optional)</span><textarea id="catalogDescription" rows="3" maxlength="300" placeholder="Short description"></textarea></label>
-      <p class="feedback" id="catalogFeedback" role="status"></p>
-      <div class="dialog-actions"><button class="button button-light" id="cancelCatalogButton" type="button">Cancel</button><button class="button button-dark" id="saveCatalogButton" type="submit">Save</button></div>
-    </form>
-  </dialog>
 </body>
 </html>
